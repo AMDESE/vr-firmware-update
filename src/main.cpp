@@ -185,8 +185,8 @@ bundleInterfaceStruct bundleInterfaceObj;
 int vrUpdate(std::string Model, uint16_t SlaveAddress, uint32_t Crc,
              uint32_t* Version, std::string Processor,
              std::string configFilePath, std::string UpdateType,
-             bool* CrcMatched, std::string Revision, uint16_t PmbusAddress,
-             std::vector<std::string>& configFilePathArr)
+             bool* CrcMatched, bool* OtpLimitReached, std::string Revision,
+             uint16_t PmbusAddress, std::vector<std::string>& configFilePathArr)
 {
     int ret = FAILURE;
 
@@ -228,6 +228,7 @@ int vrUpdate(std::string Model, uint16_t SlaveAddress, uint32_t Crc,
 
         if (rc != true)
         {
+            *OtpLimitReached = vr_update_obj->OtpLimitReached;
             ret = FAILURE;
             goto Clean;
         }
@@ -1124,6 +1125,7 @@ int main(int argc, char* argv[])
                 }
 
                 bool CrcMatched = false;
+                bool OtpLimitReached = false;
 
                 if (PlatformIDValidation(BoardName) == false)
                 {
@@ -1138,10 +1140,11 @@ int main(int argc, char* argv[])
 
                 ret = vrUpdate(Model, SlaveAddress, Crc, &deviceVersion,
                                Processor, configFilePath, UpdateType,
-                               &CrcMatched, Revision, PmbusAddress,
-                               configFilePathArr);
+                               &CrcMatched, &OtpLimitReached, Revision,
+                               PmbusAddress, configFilePathArr);
 
-                if (ret != SUCCESS && CrcMatched == false)
+                if (ret != SUCCESS && CrcMatched == false &&
+                    OtpLimitReached == false)
                 {
                     rc = FAILURE;
                 }
@@ -1159,6 +1162,15 @@ int main(int argc, char* argv[])
                     sd_journal_print(
                         LOG_INFO,
                         "VR already up to date for %s at slave address 0x%x.",
+                        Processor.c_str(), SlaveAddress);
+                }
+
+                else if (OtpLimitReached == true)
+                {
+                    sd_journal_print(
+                        LOG_INFO,
+                        "VR update skipped due to OTP limit for %s at slave "
+                        "address 0x%x.",
                         Processor.c_str(), SlaveAddress);
                 }
 
@@ -1205,6 +1217,11 @@ int main(int argc, char* argv[])
                                     bundleInterfaceObj.Checksum[i] = CrcConfig;
                                     bundleInterfaceObj.Status[i] =
                                         "Already UpToDate";
+                                }
+                                else if (OtpLimitReached == true)
+                                {
+                                    bundleInterfaceObj.Status[i] =
+                                        "Skipped due to limit";
                                 }
                                 else
                                 {

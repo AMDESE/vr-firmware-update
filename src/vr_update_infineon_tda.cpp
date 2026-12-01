@@ -150,6 +150,9 @@ bool vr_update_infineon_tda::isUpdatable()
 
     if (NextImgPtr > 13)
     {
+        OtpLimitReached = true;
+        sd_journal_print(LOG_INFO,
+                         "User OTP slots are full. Skipping the VR update\n");
         std::cout << "OTP for user section is not available\n";
         return false;
     }
