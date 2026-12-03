@@ -1169,8 +1169,8 @@ int main(int argc, char* argv[])
                 {
                     sd_journal_print(
                         LOG_INFO,
-                        "VR update skipped due to OTP limit for %s at slave "
-                        "address 0x%x.",
+                        "VR update skipped because OTP is full for %s at "
+                        "slave address 0x%x.",
                         Processor.c_str(), SlaveAddress);
                 }
 
@@ -1221,7 +1221,7 @@ int main(int argc, char* argv[])
                                 else if (OtpLimitReached == true)
                                 {
                                     bundleInterfaceObj.Status[i] =
-                                        "Skipped due to limit";
+                                        "Skipped due to full";
                                 }
                                 else
                                 {

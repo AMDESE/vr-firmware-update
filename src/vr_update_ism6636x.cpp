@@ -78,6 +78,7 @@ bool vr_update_ism6636x::isUpdatable()
 
     if (usr_ptr > USR_PTR_MAX)
     {
+        OtpLimitReached = true;
         sd_journal_print(
             LOG_ERR,
             "Usr Ptr greater than 0x3F. OTP cannot be burned successfully\n");
