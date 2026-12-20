@@ -63,21 +63,25 @@ bool vr_update_ism6636x::isUpdatable()
         return false;
     }
 
+    int ret;
     uint8_t usr_ptr;
 
     /*User_Pointer from device*/
-    usr_ptr = i2c_smbus_read_byte_data(fd, USR_PTR_CMD);
+    ret = i2c_smbus_read_byte_data(fd, USR_PTR_CMD);
 
-    if (usr_ptr < SUCCESS)
+    if (ret < SUCCESS)
     {
         sd_journal_print(LOG_ERR, "Error: Failed to read user ptr\n");
         return false;
     }
 
+    usr_ptr = ret;
+
     sd_journal_print(LOG_INFO, "User pointer before update = 0x%x\n", usr_ptr);
 
     if (usr_ptr > USR_PTR_MAX)
     {
+        OtpLimitReached = true;
         sd_journal_print(
             LOG_ERR,
             "Usr Ptr greater than 0x3F. OTP cannot be burned successfully\n");

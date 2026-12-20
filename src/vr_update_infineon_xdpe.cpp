@@ -201,6 +201,7 @@ bool vr_update_infineon_xdpe::isUpdatable()
 
     if (size < MINOTPSIZE)
     {
+        OtpLimitReached = true;
         sd_journal_print(LOG_ERR,
                          "Available space is less, program manually\n");
         return false;

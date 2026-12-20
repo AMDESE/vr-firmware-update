@@ -181,6 +181,7 @@ class vr_update
     }
     bool ReadbackVerify(bool verified);
     bool CrcMatched;
+    bool OtpLimitReached = false;
     uint32_t devVersion = 0;
 };
 

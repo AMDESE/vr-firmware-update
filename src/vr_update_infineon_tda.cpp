@@ -39,12 +39,14 @@ bool vr_update_infineon_tda::crcCheckSum()
 
     /* Read register 0x0B8 [15:0] to determine next USER image pointer*/
 
-    rdata = i2c_smbus_read_word_data(fd, USER_IMG_PTR3);
-    if (rdata < 0)
+    rc = i2c_smbus_read_word_data(fd, USER_IMG_PTR3);
+    if (rc < SUCCESS)
     {
         sd_journal_print(LOG_ERR, "Error: Failed to read data\n");
         return false;
     }
+
+    rdata = rc;
 
     UserImgPtr = UserImgPtr | rdata;
 
@@ -150,6 +152,9 @@ bool vr_update_infineon_tda::isUpdatable()
 
     if (NextImgPtr > 13)
     {
+        OtpLimitReached = true;
+        sd_journal_print(LOG_INFO,
+                         "User OTP slots are full. Skipping the VR update\n");
         std::cout << "OTP for user section is not available\n";
         return false;
     }
